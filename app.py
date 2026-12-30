@@ -105,7 +105,7 @@ fig = go.Figure()
 fig.add_trace(
     go.Scatter(
         x=jam,
-        y=profil
+        y=profil_solar,
         fill="tozeroy",
         name="Penjanaan Solar (kW)",
         line=dict(colour="#F59E0B"),
