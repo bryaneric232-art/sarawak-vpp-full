@@ -130,7 +130,6 @@ st.plotly_chart(fig, use_container_width=True)
  # --- PUSAT KAWALAN AI AGENT AUTONOMI (TANPA API KEY) ---
 st.subheader("🤖 Pusat Kawalan Autonomi AI Agent")
 col_kiri, col_kanan = st.columns([2, 1])
-
 with col_kiri:
 if st.button(
        "🚀 aktifkan AI Agent & Laksana Pengoptimuman Grid",
