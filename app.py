@@ -136,7 +136,7 @@ with col_kiri:
        type="primary",
        use_container_width=True,
        ):
-  if baki_tenaga_kw > 0 and paras_bateri_pct < 90:
+if baki_tenaga_kw > 0 and paras_bateri_pct < 90:
    status = "[CAJ BATERI]"
    kuasa_tindakan = min(baki_tenaga_kw, 250)
    sebab = (
