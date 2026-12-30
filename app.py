@@ -128,16 +128,16 @@ fig.update_layout(
 st.plotly_chart(fig, use_container_width=True)
 
  # --- PUSAT KAWALAN AI AGENT AUTONOMI (TANPA API KEY) ---
- st.subheader("🤖 Pusat Kawalan Autonomi AI Agent")
- col_kiri, col_kanan = st.columns([2, 1])
+st.subheader("🤖 Pusat Kawalan Autonomi AI Agent")
+col_kiri, col_kanan = st.columns([2, 1])
 
- with col_kiri:
+with col_kiri:
    if st.button(
        "🚀 aktifkan AI Agent & Laksana Pengoptimuman Grid",
        type="primary",
        use_container_width=True,
        ):
-  if baki_tenaga_kw > 0 and paras_bateri_pct < 90:
+   if baki_tenaga_kw > 0 and paras_bateri_pct < 90:
    status = "[CAJ BATERI]"
    kuasa_tindakan = min(baki_tenaga_kw, 250)
    sebab = (
