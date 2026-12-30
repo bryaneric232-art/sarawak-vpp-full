@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 st.set_page_config(
-   page_title="⚡Sarawak VPP AI AGEN",page_icon"⚡", layout="wide"
+   page_title="Sarawak VPP AI Agent", page_icon="⚡", layout="wide"
 )
 st.title("⚡ Sarawak Virtual Power Plant (VPP)-Autonomous AI Agent")
 st.markdown(
