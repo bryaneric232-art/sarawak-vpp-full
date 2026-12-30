@@ -113,7 +113,7 @@ fig.add_trace(
     )
 fig.add_trace(
     go.scatter(
-        x=jam
+        x=jam,
         y=profil_beban,
         name="Permintaan Beban (kW)",
         line=dict(color="#3B82F6",width=3),
