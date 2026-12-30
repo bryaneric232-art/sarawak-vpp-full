@@ -67,7 +67,7 @@ col1.metric(
 )
 col2.metric(
    "🏭 Permintaan Beban",
-   f"{beban_semasa_kW",
+   f"{beban_semasa_kw} kW",
    f"{baki_tenaga_kw} kW Imbangan",
 )
 col3.metric(
