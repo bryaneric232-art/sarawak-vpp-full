@@ -125,7 +125,7 @@ fig.update_layout(
     xaxis_title="Masa (24 Jam)",
     yaxis_title="Kuasa (kW)",
     )
- st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, use_container_width=True)
 
  # --- PUSAT KAWALAN AI AGENT AUTONOMI (TANPA API KEY) ---
  st.subheader("🤖 Pusat Kawalan Autonomi AI Agent")
