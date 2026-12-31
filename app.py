@@ -145,7 +145,7 @@ with col_kiri:
            " komuniti bagi mengelakkan pembaziran tenaga dan menstabilkan"
            "voltan grid."
        )
-       ramalam = (
+       ramalan = (
            "Kekalkan mod pengecasan sehingga paras bateri meecapai 90% atau"
            " cuaca berubah menjadi mendung."
      )
