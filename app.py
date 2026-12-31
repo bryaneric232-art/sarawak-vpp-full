@@ -108,7 +108,7 @@ fig.add_trace(
         y=profil_solar,
         fill="tozeroy",
         name="Penjanaan Solar (kW)",
-        line=dict(colour="#F59E0B"),
+        line=dict(color="#F59E0B"),
         )
     )
 fig.add_trace(
