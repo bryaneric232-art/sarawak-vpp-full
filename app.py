@@ -179,7 +179,7 @@ with col_kiri:
               """)
    st.session_state["log_terkini"] = {
        "masa": datetime.now().strftime("%H:%M:&%S"),
-       "zon": lokasi'
+       "zon": lokasi
        "tindakan": status,
        "kuasa_kw": kuasa_tindakan,
        "bateri_pct": paras_bateri_pct,
