@@ -187,9 +187,9 @@ with col_kiri:
                }
    with col_kanan:
       st.markdown("**📡 Log Telemetri Perkakasan (IoT JSON)**")
-      if "log_terkini" in st.session_state:
+     if "log_terkini" in st.session_state:
         st.json(st.session_state["log_terkini"])
-      else:
+     else:
         st.info("Tekan butang pengoptimuman untuk menjana isyarat kawalan IoT.")
 
     
