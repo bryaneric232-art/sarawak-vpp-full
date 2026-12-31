@@ -159,38 +159,38 @@ with col_kiri:
            " utama."
        )
    else:
-       status = "[IMPORT KUASA  GRID UTAMA]"
-       kuasa_tindakan = max(0, abs(baki_tenaga_kw))
-       sebab = (
-           "Penjanaan solar rendah dan paras bateri berada pada tahap"
-           " perlindungan minimum (≤20%). AI mengarahkan import tenaga dari"
-           " grid utama Sarawak Energy untuk mengelakkan gangguan bekalan"
-           " (blackout)."
-           ) 
-           ramalan = (
-               "Sediakan sistem untuk pengecasan semula sebaik sahaja sinaran solar"
-               "meningkat"
+     status = "[IMPORT KUASA  GRID UTAMA]"
+     kuasa_tindakan = max(0, abs(baki_tenaga_kw))
+     sebab = (
+         "Penjanaan solar rendah dan paras bateri berada pada tahap"
+         " perlindungan minimum (≤20%). AI mengarahkan import tenaga dari"
+         " grid utama Sarawak Energy untuk mengelakkan gangguan bekalan"
+         " (blackout)."
+     ) 
+     ramalan = (
+         "Sediakan sistem untuk pengecasan semula sebaik sahaja sinaran sola
+         "meningkat"
                )
-          st.successs(f"✔️ Keputusan Autonomi Dilaksanakan: **{status}**")
-          st.markdown(f"""
-              * **Tindakan kuasa:** '{kuasa_tindakan} kW'
-              * **Analisis Kejuruteraan AI:**
-              * **Pelan 2 Jam Seterusnya:** {ramalan}
+   st.successs(f"✔️ Keputusan Autonomi Dilaksanakan: **{status}**")
+   st.markdown(f"""
+       * **Tindakan kuasa:** '{kuasa_tindakan} kW'
+       * **Analisis Kejuruteraan AI:**
+       * **Pelan 2 Jam Seterusnya:** {ramalan}
               """)
-           st.session_state["log_terkini"] = {
-               "masa": datetime.now().strftime("%H:%M:&S),
-               "zon": lokasi'
-               "tindakan": status,
-               "kuasa_kw": kuasa_tindakan,
-               "bateri_pct": paras_bateri_pct,
-               "status_mod": "AUTONOMOUS_ACTIVE",
-               }
-   with col_kanan:
-      st.markdown("**📡 Log Telemetri Perkakasan (IoT JSON)**")
-     if "log_terkini" in st.session_state:
-        st.json(st.session_state["log_terkini"])
-     else:
-        st.info("Tekan butang pengoptimuman untuk menjana isyarat kawalan IoT.")
+   st.session_state["log_terkini"] = {
+       "masa": datetime.now().strftime("%H:%M:&S),
+       "zon": lokasi'
+       "tindakan": status,
+       "kuasa_kw": kuasa_tindakan,
+       "bateri_pct": paras_bateri_pct,
+       "status_mod": "AUTONOMOUS_ACTIVE",
+   }
+with col_kanan:
+  st.markdown("**📡 Log Telemetri Perkakasan (IoT JSON)**")
+  if "log_terkini" in st.session_state:
+    st.json(st.session_state["log_terkini"])
+  else:
+    st.info("Tekan butang pengoptimuman untuk menjana isyarat kawalan IoT.")
 
     
     
