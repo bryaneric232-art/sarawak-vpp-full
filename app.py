@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 import json
 import numpy as np
 import pandas as pd
@@ -104,52 +104,53 @@ st.markdown(
 )
 
 # --- SESSION STATE INIT ---
-if "sim_hour" not in st.session_state:
-    st.session_state["sim_hour"] = 12
-if "battery_pct" not in st.session_state:
-    st.session_state["battery_pct"] = 60
-if "history_log" not in st.session_state:
-    st.session_state["history_log"] = []
+defaults = {
+    "sim_hour": 12,
+    "battery_pct": 60,
+    "history_log": [],
+    "lokasi_sel": "Sibu (Komuniti & Komersial)",
+    "cuaca_sel": "Cerah Terik",
+    "solar_max_sel": 650,
+    "bateri_kwh_sel": 1000,
+    "beban_sel": 420,
+}
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
 
 
 def apply_preset(preset_name: str):
     presets = {
         "☀️ Cerah Puncak (Sibu)": {
-            "lokasi": "Sibu (Komuniti & Komersial)",
-            "cuaca": "Cerah Terik",
-            "solar_max": 850,
-            "bateri_kwh": 1200,
-            "bateri_pct": 65,
-            "beban_kw": 480,
-            "jam": 13,
+            "lokasi_sel": "Sibu (Komuniti & Komersial)",
+            "cuaca_sel": "Cerah Terik",
+            "solar_max_sel": 850,
+            "bateri_kwh_sel": 1200,
+            "battery_pct": 65,
+            "beban_sel": 480,
+            "sim_hour": 13,
         },
         "🌧️ Hujan Lebat Monsun": {
-            "lokasi": "Luar Bandar (Grid Mikro Solar)",
-            "cuaca": "Hujan Lebat",
-            "solar_max": 650,
-            "bateri_kwh": 1000,
-            "bateri_pct": 75,
-            "beban_kw": 360,
-            "jam": 15,
+            "lokasi_sel": "Luar Bandar (Grid Mikro Solar)",
+            "cuaca_sel": "Hujan Lebat",
+            "solar_max_sel": 650,
+            "bateri_kwh_sel": 1000,
+            "battery_pct": 75,
+            "beban_sel": 360,
+            "sim_hour": 15,
         },
         "🏭 Beban Tinggi Sama Jaya": {
-            "lokasi": "Kuching (Zon Perindustrian Sama Jaya)",
-            "cuaca": "Separa Cerah",
-            "solar_max": 1200,
-            "bateri_kwh": 2500,
-            "bateri_pct": 45,
-            "beban_kw": 740,
-            "jam": 16,
+            "lokasi_sel": "Kuching (Zon Perindustrian Sama Jaya)",
+            "cuaca_sel": "Separa Cerah",
+            "solar_max_sel": 1200,
+            "bateri_kwh_sel": 2500,
+            "battery_pct": 45,
+            "beban_sel": 740,
+            "sim_hour": 16,
         },
     }
-    p = presets[preset_name]
-    st.session_state["lokasi_sel"] = p["lokasi"]
-    st.session_state["cuaca_sel"] = p["cuaca"]
-    st.session_state["solar_max_sel"] = p["solar_max"]
-    st.session_state["bateri_kwh_sel"] = p["bateri_kwh"]
-    st.session_state["battery_pct"] = p["bateri_pct"]
-    st.session_state["beban_sel"] = p["beban_kw"]
-    st.session_state["sim_hour"] = p["jam"]
+    for k, v in presets[preset_name].items():
+        st.session_state[k] = v
 
 
 # --- HERO HEADER ---
@@ -172,22 +173,31 @@ st.markdown(
 # --- QUICK SCENARIO PRESETS ---
 p_col1, p_col2, p_col3, p_col4 = st.columns([1.2, 1.2, 1.2, 1.4])
 with p_col1:
-    if st.button("☀️ Cerah Puncak (Sibu)", use_container_width=True):
-        apply_preset("☀️ Cerah Puncak (Sibu)")
-        st.rerun()
+    st.button(
+        "☀️ Cerah Puncak (Sibu)",
+        use_container_width=True,
+        on_click=apply_preset,
+        args=("☀️ Cerah Puncak (Sibu)",),
+    )
 with p_col2:
-    if st.button("🌧️ Hujan Lebat Monsun", use_container_width=True):
-        apply_preset("🌧️ Hujan Lebat Monsun")
-        st.rerun()
+    st.button(
+        "🌧️ Hujan Lebat Monsun",
+        use_container_width=True,
+        on_click=apply_preset,
+        args=("🌧️ Hujan Lebat Monsun",),
+    )
 with p_col3:
-    if st.button("🏭 Beban Tinggi Sama Jaya", use_container_width=True):
-        apply_preset("🏭 Beban Tinggi Sama Jaya")
-        st.rerun()
+    st.button(
+        "🏭 Beban Tinggi Sama Jaya",
+        use_container_width=True,
+        on_click=apply_preset,
+        args=("🏭 Beban Tinggi Sama Jaya",),
+    )
 with p_col4:
-    st.session_state["sim_hour"] = st.select_slider(
+    st.select_slider(
         "🕒 Jam Simulasi (00:00 – 23:00)",
         options=list(range(24)),
-        value=st.session_state["sim_hour"],
+        key="sim_hour",
         format_func=lambda h: f"{h:02d}:00",
     )
 
@@ -207,36 +217,33 @@ with st.sidebar:
     cuaca = st.select_slider(
         "Ramalan Cuaca Semasa",
         options=["Hujan Lebat", "Mendung", "Separa Cerah", "Cerah Terik"],
-        key="cuaca_sel" if "cuaca_sel" in st.session_state else None,
-        value=st.session_state.get("cuaca_sel", "Cerah Terik"),
+        key="cuaca_sel",
     )
     kapasiti_solar_maks = st.slider(
         "Kapasiti Maksimum Solar (kW)",
         200,
         1500,
-        st.session_state.get("solar_max_sel", 650),
         step=50,
+        key="solar_max_sel",
     )
     kapasiti_bateri_kwh = st.number_input(
         "Kapasiti Maksimum Bateri (kWh)",
         min_value=100,
         max_value=10000,
-        value=st.session_state.get("bateri_kwh_sel", 1000),
         step=100,
+        key="bateri_kwh_sel",
     )
     paras_bateri_pct = st.slider(
         "Paras Caj Bateri Semasa (%)",
         5,
         100,
-        st.session_state["battery_pct"],
+        key="battery_pct",
     )
-    st.session_state["battery_pct"] = paras_bateri_pct
-
     beban_semasa_kw = st.slider(
         "Permintaan Beban Semasa (kW)",
         100,
         800,
-        st.session_state.get("beban_sel", 420),
+        key="beban_sel",
     )
 
 # --- ENERGY SIMULATION ENGINE ---
@@ -458,6 +465,18 @@ def catat_keputusan(keputusan: dict, jam_idx: int):
     st.session_state["history_log"].append(log_entry)
 
 
+def advance_one_hour():
+    keputusan = jalankan_keputusan_ai(baki_tenaga_kw, paras_bateri_pct)
+    if keputusan["mod_iot"] == "CHARGE_BESS":
+        delta_pct = (keputusan["kuasa_kw"] / max(kapasiti_bateri_kwh, 1)) * 100
+        st.session_state["battery_pct"] = int(np.clip(round(paras_bateri_pct + delta_pct), 5, 100))
+    elif keputusan["mod_iot"] == "DISCHARGE_BESS":
+        delta_pct = (keputusan["kuasa_kw"] / max(kapasiti_bateri_kwh, 1)) * 100
+        st.session_state["battery_pct"] = int(np.clip(round(paras_bateri_pct - delta_pct), 5, 100))
+    catat_keputusan(keputusan, jam_semasa)
+    st.session_state["sim_hour"] = (jam_semasa + 1) % 24
+
+
 # --- AUTONOMOUS AI AGENT CONTROL CENTER ---
 st.subheader("🤖 Pusat Kawalan Autonomi AI Agent")
 col_kiri, col_kanan = st.columns([1.45, 1])
@@ -474,21 +493,11 @@ with col_kiri:
             catat_keputusan(keputusan, jam_semasa)
 
     with b_col2:
-        if st.button(
+        st.button(
             "⏭️ Maju +1 Jam & Simulasi",
             use_container_width=True,
-        ):
-            keputusan = jalankan_keputusan_ai(baki_tenaga_kw, paras_bateri_pct)
-            # Update battery SOC by 1 hour step
-            if keputusan["mod_iot"] == "CHARGE_BESS":
-                delta_pct = (keputusan["kuasa_kw"] / max(kapasiti_bateri_kwh, 1)) * 100
-                st.session_state["battery_pct"] = int(np.clip(round(paras_bateri_pct + delta_pct), 5, 100))
-            elif keputusan["mod_iot"] == "DISCHARGE_BESS":
-                delta_pct = (keputusan["kuasa_kw"] / max(kapasiti_bateri_kwh, 1)) * 100
-                st.session_state["battery_pct"] = int(np.clip(round(paras_bateri_pct - delta_pct), 5, 100))
-            catat_keputusan(keputusan, jam_semasa)
-            st.session_state["sim_hour"] = (jam_semasa + 1) % 24
-            st.rerun()
+            on_click=advance_one_hour,
+        )
 
     if "keputusan_ai" in st.session_state:
         k = st.session_state["keputusan_ai"]
@@ -541,3 +550,4 @@ if st.session_state["history_log"]:
     st.subheader("📜 Sejarah Keputusan Autonomi Sesi Ini")
     df_log = pd.DataFrame(st.session_state["history_log"])
     st.dataframe(df_log, use_container_width=True, hide_index=True)
+```[cite: 1]
