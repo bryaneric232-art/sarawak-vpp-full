@@ -178,7 +178,7 @@ with col_kiri:
        * **Pelan 2 Jam Seterusnya:** {ramalan}
               """)
    st.session_state["log_terkini"] = {
-       "masa": datetime.now().strftime("%H:%M:&S),
+       "masa": datetime.now().strftime("%H:%M:&%S"),
        "zon": lokasi'
        "tindakan": status,
        "kuasa_kw": kuasa_tindakan,
