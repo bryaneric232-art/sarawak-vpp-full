@@ -54,24 +54,19 @@ st.markdown(
         }
         .status-badge {background: #D4AF37; color: #071A11;}
         .mode-pill {color: #F2CF6B; border: 1px solid #D4AF37; margin-left: 0.4rem;}
-
-        /* Gold text */
-        .stApp p, .stApp li, .stApp label, .stApp label p,
-        [data-testid="stMetricLabel"] *, [data-testid="stWidgetLabel"] *,
-        [data-testid="stAlert"] *, [data-testid="stSliderTickBar"] *,
-        [data-testid="stCaptionContainer"] * {color: #F2CF6B !important;}
-
-        /* Dark background for boxes and menus, so gold text is readable */
-        [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"],
-        [data-testid="stNumberInput"] button, [data-baseweb="popover"] ul {
+        /* Kotak input & dropdown: hijau gelap */
+        [data-baseweb="select"] > div,
+        [data-testid="stNumberInput"] [data-baseweb="input"],
+        [data-testid="stNumberInput"] [data-baseweb="base-input"],
+        [data-testid="stNumberInput"] input,
+        [data-testid="stNumberInput"] button,
+        [data-baseweb="popover"] ul,
+        [data-baseweb="popover"] li {
             background-color: #10301F !important;
+            color: #F3EBD3 !important;
         }
-        [data-baseweb="select"] *, [data-baseweb="input"] input,
-        [data-testid="stNumberInput"] button, [data-baseweb="popover"] li {color: #F2CF6B !important;}
-
-        /* Keep dark text on gold buttons and badge */
-        .stButton button p, .stDownloadButton button p {color: inherit !important;}
-        .stButton button[kind="primary"] p {color: #071A11 !important;}
+        [data-baseweb="popover"] li:hover {background-color: #1A4630 !important;}
+        [data-baseweb="select"] svg {fill: #F2CF6B;}
     </style>
     """,
     unsafe_allow_html=True,
