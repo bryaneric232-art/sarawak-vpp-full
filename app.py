@@ -171,7 +171,7 @@ with col_kiri:
          "Sediakan sistem untuk pengecasan semula sebaik sahaja sinaran sola"
          "meningkat"
                )
-   st.successs(f"✔️ Keputusan Autonomi Dilaksanakan: **{status}**")
+   st.success(f"✔️ Keputusan Autonomi Dilaksanakan: **{status}**")
    st.markdown(f"""
        * **Tindakan kuasa:** '{kuasa_tindakan} kW'
        * **Analisis Kejuruteraan AI:**
