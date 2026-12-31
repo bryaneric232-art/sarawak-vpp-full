@@ -96,7 +96,7 @@ profit_solar = [
 profil_beban = [
     round(
         beban_semasa_kw * (0.6 + 0.4 * np.sin((i - 8) * np.pi / 14 ))
-        + np.ramdom.randint(-20, 20),
+        + np.randon.randint(-20, 20),
         1,
     )
     for i in range(24) 
