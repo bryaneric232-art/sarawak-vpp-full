@@ -550,4 +550,4 @@ if st.session_state["history_log"]:
     st.subheader("📜 Sejarah Keputusan Autonomi Sesi Ini")
     df_log = pd.DataFrame(st.session_state["history_log"])
     st.dataframe(df_log, use_container_width=True, hide_index=True)
-```[cite: 1]
+"[cite: 1]"
