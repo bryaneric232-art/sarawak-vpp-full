@@ -76,7 +76,7 @@ col3.metric(
 col4.metric(
    "💰 Penjimatan Semasa",
    f"RM {penjimatan_sejam_rm}/jam",
-   f"-{karbon_diijimatkan_kg} kg CO²",
+   f"-{karbon_dijimatkan_kg} kg CO²",
 )
 # --- GRAF 24 JAM ---
 st.subheader(f"📊 Profit Operasi Grid 24 Jam - {lokasi}")
