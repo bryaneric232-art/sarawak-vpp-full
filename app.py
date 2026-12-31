@@ -164,7 +164,7 @@ with col_kiri:
        sebab = (
            "Penjanaan solar rendah dan paras bateri berada pada tahap"
            " perlindungan minimum (≤20%). AI mengarahkan import tenaga dari"
-           " grid utama Sarawak Energy untuk mengelakkan gangguan bekalan'
+           " grid utama Sarawak Energy untuk mengelakkan gangguan bekalan"
            " (blackout)."
            ) 
            ramalan = (
