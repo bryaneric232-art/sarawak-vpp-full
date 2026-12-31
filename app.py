@@ -51,4 +51,16 @@ THEMES = {
         "accent_gold": "#FDE047",
         "accent_primary": "#00F0FF",
         "accent_secondary": "#FF00AA",
-        "accent_
+        "accent_solar": "#FF9E00",
+        "accent_green": "#00FF9C",
+        "text": "#F1F5F9",
+        "muted": "rgba(241, 245, 249, 0.72)",
+        "font_header": "'Space Grotesk', sans-serif",
+    },
+}
+
+# --- PRESET SCENARIOS ---
+SCENARIOS = {
+    "Kustom / Manual": None,
+    "☀️ Tengah Hari Cerah (Lebihan Solar)": {
+        "lokasi": "Sibu (Komuniti & Kom
