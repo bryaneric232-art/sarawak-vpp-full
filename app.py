@@ -176,7 +176,7 @@ with col_kiri:
        * **Tindakan kuasa:** '{kuasa_tindakan} kW'
        * **Analisis Kejuruteraan AI:**
        * **Pelan 2 Jam Seterusnya:** {ramalan}
-              """)
+       """)
    st.session_state["log_terkini"] = {
        "masa": datetime.now().strftime("%H:%M:&%S"),
        "zon": lokasi,
