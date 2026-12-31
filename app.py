@@ -146,7 +146,7 @@ with col_kiri:
            "voltan grid."
        )
        ramalan = (
-           "Kekalkan mod pengecasan sehingga paras bateri meecapai 90% atau"
+           "Kekalkan mod pengecasan sehingga paras bateri mencapai 90% atau"
            " cuaca berubah menjadi mendung."
      )
    elif baki_tenaga_kw < 0 and paras_bateri_pct > 20:
