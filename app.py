@@ -15,7 +15,7 @@ st.set_page_config(
 
 # --- MODERN × OLD MONEY DESIGN SYSTEM ---
 st.markdown(
-    """
+"""
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
 
