@@ -158,7 +158,7 @@ with col_kiri:
            " ini secara automatik tanpa membeli tenaga mahal daripada gridd"
            " utama."
        )
-     else:
+   else:
        status = "[IMPORT KUASA  GRID UTAMA]"
        kuasa_tindakan = max(0, abs(baki_tenaga_kw))
        sebab = (
