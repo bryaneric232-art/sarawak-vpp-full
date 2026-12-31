@@ -140,23 +140,23 @@ with col_kiri:
        status = "[CAJ BATERI]"
        kuasa_tindakan = min(baki_tenaga_kw, 250)
        sebab = (
-       f"Penjanaan solar melebih permintaan sebanyak {baki_tenaga_kW}."
-       f" Sistem mengarahkan {kuasa_tindakan} kW untuk mengecas bateri"
-       " komuniti bagi mengelakkan pembaziran tenaga dan menstabilkan"
-       "voltan grid."
+           f"Penjanaan solar melebih permintaan sebanyak {baki_tenaga_kW}."
+           f" Sistem mengarahkan {kuasa_tindakan} kW untuk mengecas bateri"
+           " komuniti bagi mengelakkan pembaziran tenaga dan menstabilkan"
+           "voltan grid."
        )
-   ramalam = (
-       "Kekalkan mod pengecasan sehingga paras bateri meecapai 90% atau"
-       " cuaca berubah menjadi mendung."
-       )
+       ramalam = (
+           "Kekalkan mod pengecasan sehingga paras bateri meecapai 90% atau"
+           " cuaca berubah menjadi mendung."
+     )
    elif baki_tenaga_kw < 0 and paras_bateri_pct > 20:
      status = "[NYAHCAS BATERI KE GRID]"
-     kuasa_tindakan =  abs(baki_tenaga_kww)
+     kuasa_tindakan =  abs(baki_tenaga_kw)
      sebab = (
-          f"Permintaan beban melebihi penjanaan solar sebanyak {kuasa_tindakan}"
-          " kW. Bateri mempunyai kapasiti mencukupi untuk menampung defisit"
-          " ini secara automatik tanpa membeli tenaga mahal daripada gridd"
-          " utama."
+           f"Permintaan beban melebihi penjanaan solar sebanyak {kuasa_tindakan}"
+           " kW. Bateri mempunyai kapasiti mencukupi untuk menampung defisit"
+           " ini secara automatik tanpa membeli tenaga mahal daripada gridd"
+           " utama."
           )
     else:
        status = "[IMPORT KUASA  GRID UTAMA]"
