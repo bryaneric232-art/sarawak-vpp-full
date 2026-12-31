@@ -168,7 +168,7 @@ with col_kiri:
          " (blackout)."
      ) 
      ramalan = (
-         "Sediakan sistem untuk pengecasan semula sebaik sahaja sinaran sola
+         "Sediakan sistem untuk pengecasan semula sebaik sahaja sinaran sola"
          "meningkat"
                )
    st.successs(f"✔️ Keputusan Autonomi Dilaksanakan: **{status}**")
