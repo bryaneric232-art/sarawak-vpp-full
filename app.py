@@ -157,7 +157,7 @@ with col_kiri:
            " kW. Bateri mempunyai kapasiti mencukupi untuk menampung defisit"
            " ini secara automatik tanpa membeli tenaga mahal daripada gridd"
            " utama."
-          )
+       )
      else:
        status = "[IMPORT KUASA  GRID UTAMA]"
        kuasa_tindakan = max(0, abs(baki_tenaga_kw))
