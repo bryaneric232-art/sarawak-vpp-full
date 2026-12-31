@@ -1,275 +1,470 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SarawakGrid AI - Virtual Power Plant (VPP) Agent</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    body { background-color: #0b1120; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
-    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(56, 189, 248, 0.15); }
-    .pulse-dot { animation: pulse 2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-  </style>
-</head>
-<body class="min-h-screen p-4 md:p-6">
-  <div class="max-w-7xl mx-auto space-y-6">
-    <!-- Header -->
-    <header class="glass rounded-2xl p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-emerald-400 pulse-dot"></span>
-          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Live Simulation • No API Key Required</span>
-        </div>
-        <h1 class="text-2xl md:text-3xl font-bold text-white mt-1">SarawakGrid AI <span class="text-sky-400">VPP Agent</span></h1>
-        <p class="text-sm text-slate-400">Autonomous Virtual Power Plant Controller for Sarawak's Clean Energy Network (TEGAS Prototype)</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <button id="autopilotBtn" onclick="toggleAutopilot()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition">
-          Auto-Pilot: ON
-        </button>
-        <button onclick="triggerScenario('peak')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
-          Simulate Evening Peak
-        </button>
-        <button onclick="triggerScenario('rain')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition">
-          Heavy Rain (Low Solar)
-        </button>
-        <button onclick="triggerScenario('normal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
-          Reset Normal
-        </button>
-      </div>
-    </header>
+from datetime import datetime
+import json
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+import streamlit as st
 
-    <!-- KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="glass rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase">Total Generation</p>
-        <p class="text-2xl font-bold text-sky-400 mt-1"><span id="kpiGen">0</span> MW</p>
-      </div>
-      <div class="glass rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase">Grid Demand</p>
-        <p class="text-2xl font-bold text-amber-400 mt-1"><span id="kpiDemand">0</span> MW</p>
-      </div>
-      <div class="glass rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase">Grid Frequency</p>
-        <p class="text-2xl font-bold text-emerald-400 mt-1"><span id="kpiFreq">50.00</span> Hz</p>
-      </div>
-      <div class="glass rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase">BESS Storage</p>
-        <p class="text-2xl font-bold text-purple-400 mt-1"><span id="kpiBess">78</span>%</p>
-      </div>
-    </div>
+st.set_page_config(
+    page_title="Sarawak VPP AI Agent",
+    page_icon="⚡",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-    <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Left: Nodes & Chart -->
-      <div class="lg:col-span-2 space-y-6">
-        <div class="glass rounded-2xl p-4 md:p-5">
-          <h2 class="text-base font-semibold text-white mb-3">24-Hour Generation vs. Demand (MW)</h2>
-          <canvas id="gridChart" height="120"></canvas>
-        </div>
-
-        <div class="glass rounded-2xl p-4 md:p-5">
-          <h2 class="text-base font-semibold text-white mb-3">Sarawak Virtual Power Plant Nodes</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="text-xs uppercase text-slate-400 border-b border-slate-700/80">
-                <tr>
-                  <th class="py-2 pr-3">Node</th>
-                  <th class="py-2 pr-3">Region</th>
-                  <th class="py-2 pr-3">Type</th>
-                  <th class="py-2 pr-3 text-right">Output</th>
-                  <th class="py-2 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody id="nodesTable" class="divide-y divide-slate-800"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right: AI Agent Console -->
-      <div class="glass rounded-2xl p-4 md:p-5 flex flex-col h-[520px]">
-        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/80">
-          <div>
-            <h2 class="text-base font-semibold text-white">AI Grid Agent Console</h2>
-            <p class="text-xs text-slate-400">Local rule-based controller (No API key)</p>
-          </div>
-          <span class="text-xs px-2 py-1 rounded-full bg-sky-500/20 text-sky-300">Ready</span>
-        </div>
-
-        <div id="chatLog" class="flex-1 overflow-y-auto space-y-3 pr-1 text-sm mb-3"></div>
-
-        <form onsubmit="handleChat(event)" class="flex gap-2">
-          <input id="chatInput" type="text" placeholder="Ask: status, peak, rain, optimize..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Send</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const nodes = [
-      { id: 'bakun', name: 'Bakun HEP', region: 'Belaga', type: 'Hydro', cap: 2400, out: 1650, status: 'Online' },
-      { id: 'murum', name: 'Murum HEP', region: 'Kapit', type: 'Hydro', cap: 944, out: 620, status: 'Online' },
-      { id: 'batang', name: 'Batang Ai HEP', region: 'Lubok Antu', type: 'Hydro', cap: 108, out: 75, status: 'Online' },
-      { id: 'samalaju', name: 'Samalaju Solar', region: 'Bintulu', type: 'Solar', cap: 250, out: 140, status: 'Online' },
-      { id: 'kuching', name: 'Kuching BESS', region: 'Kuching', type: 'Battery', cap: 300, out: 45, status: 'Standby' },
-      { id: 'sibu', name: 'Sibu Smart Microgrid', region: 'Sibu', type: 'Distributed', cap: 180, out: 95, status: 'Online' },
-      { id: 'miri', name: 'Miri Hydrogen/Solar', region: 'Miri', type: 'Hybrid', cap: 200, out: 110, status: 'Online' }
-    ];
-
-    let autopilot = true;
-    let scenario = 'normal';
-    let demand = 2680;
-    let bessPct = 78;
-
-    const ctx = document.getElementById('gridChart').getContext('2d');
-    const labels = Array.from({ length: 12 }, (_, i) => `${i * 2}:00`);
-    const chart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [
-          { label: 'Generation (MW)', data: [2400, 2350, 2300, 2500, 2700, 2820, 2790, 2750, 2890, 2950, 2735, 2735], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, tension: 0.35 },
-          { label: 'Demand (MW)', data: [2320, 2280, 2250, 2480, 2650, 2780, 2740, 2700, 2840, 2910, 2680, 2680], borderColor: '#fbbf24', tension: 0.35 }
-        ]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { labels: { color: '#cbd5e1' } } },
-        scales: {
-          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
-          y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+st.markdown(
+    """
+    <style>
+        .block-container {padding-top: 1.35rem; padding-bottom: 2.5rem;}
+        [data-testid="stMetricValue"] {font-size: 1.55rem; font-weight: 700;}
+        .hero-card {
+            background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(56,189,248,0.12));
+            border: 1px solid rgba(56,189,248,0.28);
+            border-radius: 14px;
+            padding: 1.1rem 1.35rem;
+            margin-bottom: 1rem;
         }
-      }
-    });
-
-    function addLog(sender, text) {
-      const log = document.getElementById('chatLog');
-      const div = document.createElement('div');
-      const isAI = sender === 'AI';
-      div.className = `p-3 rounded-xl ${isAI ? 'bg-slate-800/90 border border-sky-500/20 text-slate-200' : 'bg-sky-500/20 border border-sky-500/30 text-sky-100 ml-6'}`;
-      div.innerHTML = `<div class="text-[11px] font-semibold ${isAI ? 'text-sky-400' : 'text-sky-300'} mb-1">${isAI ? 'SarawakGrid AI' : 'You'}</div><div>${text}</div>`;
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function render() {
-      const totalGen = nodes.reduce((sum, n) => sum + n.out, 0);
-      const balance = totalGen - demand;
-      const freq = (50 + balance / 4000).toFixed(2);
-
-      document.getElementById('kpiGen').textContent = totalGen.toLocaleString();
-      document.getElementById('kpiDemand').textContent = demand.toLocaleString();
-      document.getElementById('kpiFreq').textContent = freq;
-      document.getElementById('kpiBess').textContent = bessPct.toFixed(0);
-
-      const tbody = document.getElementById('nodesTable');
-      tbody.innerHTML = nodes.map(n => `
-        <tr>
-          <td class="py-2.5 pr-3 font-medium text-white">${n.name}</td>
-          <td class="py-2.5 pr-3 text-slate-400">${n.region}</td>
-          <td class="py-2.5 pr-3 text-slate-300">${n.type}</td>
-          <td class="py-2.5 pr-3 text-right font-mono text-sky-300">${n.out} / ${n.cap} MW</td>
-          <td class="py-2.5 text-right">
-            <span class="px-2 py-0.5 rounded-full text-xs ${n.status === 'Online' ? 'bg-emerald-500/20 text-emerald-300' : n.status === 'Discharging' ? 'bg-purple-500/20 text-purple-300' : 'bg-amber-500/20 text-amber-300'}">${n.status}</span>
-          </td>
-        </tr>
-      `).join('');
-
-      chart.data.datasets[0].data.push(totalGen);
-      chart.data.datasets[0].data.shift();
-      chart.data.datasets[1].data.push(demand);
-      chart.data.datasets[1].data.shift();
-      chart.update('none');
-    }
-
-    function stepSimulation() {
-      if (scenario === 'peak') {
-        demand = 3150 + Math.floor(Math.random() * 80);
-      } else if (scenario === 'rain') {
-        demand = 2720 + Math.floor(Math.random() * 50);
-        nodes.find(n => n.id === 'samalaju').out = 25;
-        nodes.find(n => n.id === 'samalaju').status = 'Low Solar';
-      } else {
-        demand = 2650 + Math.floor(Math.random() * 60);
-        nodes.find(n => n.id === 'samalaju').out = 135 + Math.floor(Math.random() * 15);
-        nodes.find(n => n.id === 'samalaju').status = 'Online';
-      }
-
-      const totalGen = nodes.reduce((sum, n) => sum + n.out, 0);
-      if (autopilot) {
-        const bakun = nodes.find(n => n.id === 'bakun');
-        const bess = nodes.find(n => n.id === 'kuching');
-        if (totalGen < demand - 40) {
-          bakun.out = Math.min(bakun.cap, bakun.out + 120);
-          bess.out = Math.min(bess.cap, bess.out + 80);
-          bess.status = 'Discharging';
-          bessPct = Math.max(15, bessPct - 1.2);
-        } else if (totalGen > demand + 80) {
-          bakun.out = Math.max(1000, bakun.out - 60);
-          bess.out = Math.max(0, bess.out - 50);
-          bess.status = 'Charging';
-          bessPct = Math.min(100, bessPct + 0.8);
-        } else {
-          bess.status = 'Online';
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            background-color: rgba(16, 185, 129, 0.16);
+            color: #10B981;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            margin-bottom: 0.6rem;
         }
-      }
-      render();
+        .mode-pill {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background-color: rgba(245, 158, 11, 0.16);
+            color: #FBBF24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            margin-left: 0.4rem;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- PRESET SCENARIOS ---
+SCENARIOS = {
+    "Kustom / Manual": None,
+    "☀️ Tengah Hari Cerah (Lebihan Solar)": {
+        "lokasi": "Sibu (Komuniti & Komersial)",
+        "cuaca": "Cerah Terik",
+        "solar_max": 950,
+        "bateri_kwh": 1500,
+        "bateri_pct": 55,
+        "beban_kw": 430,
+        "jam_simulasi": 13,
+    },
+    "🌧️ Monsun Timur Laut (Hujan Lebat)": {
+        "lokasi": "Luar Bandar (Grid Mikro Solar)",
+        "cuaca": "Hujan Lebat",
+        "solar_max": 600,
+        "bateri_kwh": 1200,
+        "bateri_pct": 68,
+        "beban_kw": 380,
+        "jam_simulasi": 15,
+    },
+    "🏭 Puncak Industri Sama Jaya": {
+        "lokasi": "Kuching (Zon Perindustrian Sama Jaya)",
+        "cuaca": "Separa Cerah",
+        "solar_max": 1200,
+        "bateri_kwh": 2500,
+        "bateri_pct": 18,
+        "beban_kw": 760,
+        "jam_simulasi": 19,
+    },
+}
+
+# --- HERO HEADER ---
+st.markdown(
+    """
+    <div class="hero-card">
+        <h2 style="margin:0;">⚡ Sarawak Virtual Power Plant (VPP) — Autonomous AI Agent</h2>
+        <p style="margin:0.35rem 0 0 0; opacity:0.85;">
+            Sistem Pengurusan Grid Mikro Pintar, Kawalan BESS &amp; Pengoptimuman Tenaga Hijau · Selaras dengan PCDS 2030
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- SIDEBAR CONTROLS ---
+with st.sidebar:
+    st.header("🎛️ Senario Pantas")
+    pilihan_senario = st.selectbox("Pilih Profil Simulasi", list(SCENARIOS.keys()))
+
+    if st.button("⚡ Terapkan Senario", use_container_width=True) and SCENARIOS[pilihan_senario]:
+        s = SCENARIOS[pilihan_senario]
+        st.session_state["lokasi"] = s["lokasi"]
+        st.session_state["cuaca"] = s["cuaca"]
+        st.session_state["solar_max"] = s["solar_max"]
+        st.session_state["bateri_kwh"] = s["bateri_kwh"]
+        st.session_state["bateri_pct"] = s["bateri_pct"]
+        st.session_state["beban_kw"] = s["beban_kw"]
+        st.session_state["jam_simulasi"] = s["jam_simulasi"]
+        st.rerun()
+
+    st.divider()
+    st.header("⚙️ Parameter Lokasi & Grid")
+
+    lokasi_options = [
+        "Sibu (Komuniti & Komersial)",
+        "Kuching (Zon Perindustrian Sama Jaya)",
+        "Bintulu (Hab Tenaga)",
+        "Luar Bandar (Grid Mikro Solar)",
+    ]
+    cuaca_options = ["Hujan Lebat", "Mendung", "Separa Cerah", "Cerah Terik"]
+
+    lokasi = st.selectbox(
+        "Zon Grid Sarawak",
+        lokasi_options,
+        index=lokasi_options.index(st.session_state.get("lokasi", lokasi_options[0])),
+        key="lokasi_select",
+    )
+    cuaca = st.select_slider(
+        "Ramalan Cuaca Semasa",
+        options=cuaca_options,
+        value=st.session_state.get("cuaca", "Cerah Terik"),
+    )
+    jam_simulasi = st.slider(
+        "Jam Operasi Semasa (24 Jam)",
+        0,
+        23,
+        value=st.session_state.get("jam_simulasi", 12),
+    )
+    kapasiti_solar_maks = st.slider(
+        "Kapasiti Maksimum Solar (kW)",
+        200,
+        1500,
+        value=st.session_state.get("solar_max", 650),
+        step=50,
+    )
+    kapasiti_bateri_kwh = st.number_input(
+        "Kapasiti Maksimum Bateri (kWh)",
+        min_value=100,
+        max_value=10000,
+        value=st.session_state.get("bateri_kwh", 1000),
+        step=100,
+    )
+    paras_bateri_pct = st.slider(
+        "Paras Caj Bateri Semasa (%)",
+        5,
+        100,
+        value=st.session_state.get("bateri_pct", 60),
+    )
+    beban_semasa_kw = st.slider(
+        "Permintaan Beban Semasa (kW)",
+        100,
+        800,
+        value=st.session_state.get("beban_kw", 420),
+    )
+
+# --- ENERGY SIMULATION ENGINE ---
+faktor_cuaca = {
+    "Hujan Lebat": 0.15,
+    "Mendung": 0.45,
+    "Separa Cerah": 0.75,
+    "Cerah Terik": 1.0,
+}
+
+kecekapan_cuaca = faktor_cuaca[cuaca]
+# Modulate solar slightly by hour of day so changing jam_simulasi feels alive
+faktor_jam = max(0.0, float(np.sin((jam_simulasi - 6) * np.pi / 12))) if 6 <= jam_simulasi <= 18 else 0.0
+penjanaan_solar_kw = round(kapasiti_solar_maks * kecekapan_cuaca * faktor_jam, 1)
+baki_tenaga_kw = round(penjanaan_solar_kw - beban_semasa_kw, 1)
+tenaga_bateri_kwh = round((paras_bateri_pct / 100) * kapasiti_bateri_kwh, 1)
+
+tarif_rm_per_kwh = 0.35
+faktor_karbon_kg_per_kwh = 0.65
+tenaga_hijau_digunakan_kw = min(penjanaan_solar_kw, beban_semasa_kw)
+penjimatan_sejam_rm = round(tenaga_hijau_digunakan_kw * tarif_rm_per_kwh, 2)
+karbon_dijimatkan_kg = round(tenaga_hijau_digunakan_kw * faktor_karbon_kg_per_kwh, 1)
+
+nisbah_hijau_pct = min(100, int(round((tenaga_hijau_digunakan_kw / max(beban_semasa_kw, 1)) * 100)))
+skor_kestabilan = max(
+    15,
+    min(
+        100,
+        int(
+            55
+            + (nisbah_hijau_pct * 0.25)
+            + (paras_bateri_pct * 0.2)
+            - (15 if paras_bateri_pct < 20 and baki_tenaga_kw < 0 else 0)
+        ),
+    ),
+)
+
+# --- METRICS ROW ---
+col1, col2, col3, col4, col5 = st.columns(5)
+col1.metric(
+    "☀️ Penjanaan Solar",
+    f"{penjanaan_solar_kw} kW",
+    f"{int(kecekapan_cuaca * faktor_jam * 100)}% output semasa",
+)
+col2.metric(
+    "🏭 Permintaan Beban",
+    f"{beban_semasa_kw} kW",
+    f"{baki_tenaga_kw:+.1f} kW imbangan",
+    delta_color="normal" if baki_tenaga_kw >= 0 else "inverse",
+)
+col3.metric(
+    "🔋 Storan Bateri",
+    f"{paras_bateri_pct}%",
+    f"{tenaga_bateri_kwh} / {kapasiti_bateri_kwh} kWh",
+)
+col4.metric(
+    "💰 Penjimatan Semasa",
+    f"RM {penjimatan_sejam_rm}/jam",
+    f"-{karbon_dijimatkan_kg} kg CO₂",
+)
+col5.metric(
+    "🛡️ Kestabilan Grid",
+    f"{skor_kestabilan}/100",
+    f"{nisbah_hijau_pct}% tenaga hijau",
+)
+
+st.progress(skor_kestabilan / 100, text=f"Indeks Kesihatan & Daya Tahan Grid Mikro ({jam_simulasi:02d}:00)")
+
+st.divider()
+
+# --- 24-HOUR GRID & BESS PROFILE ---
+st.subheader(f"📊 Profil Operasi Grid & Storan 24 Jam — {lokasi}")
+
+jam_list = [f"{i:02d}:00" for i in range(24)]
+rng = np.random.default_rng(42)
+
+profil_solar = [
+    round(
+        max(0.0, float(np.sin((i - 6) * np.pi / 12)))
+        * kapasiti_solar_maks
+        * kecekapan_cuaca,
+        1,
+    )
+    if 6 <= i <= 18
+    else 0.0
+    for i in range(24)
+]
+profil_beban = [
+    round(
+        max(
+            50.0,
+            beban_semasa_kw * (0.65 + 0.35 * float(np.sin((i - 8) * np.pi / 14)))
+            + float(rng.integers(-20, 21)),
+        ),
+        1,
+    )
+    for i in range(24)
+]
+
+# Simulate battery SoC trajectory across 24 hours
+soc_sim = float(paras_bateri_pct)
+profil_soc = []
+for i in range(24):
+    profil_soc.append(round(soc_sim, 1))
+    net_kw = profil_solar[i] - profil_beban[i]
+    if net_kw > 0 and soc_sim < 95:
+        delta_kwh = min(net_kw, 250.0) * 0.85
+        soc_sim = min(95.0, soc_sim + (delta_kwh / kapasiti_bateri_kwh) * 100)
+    elif net_kw < 0 and soc_sim > 15:
+        delta_kwh = min(abs(net_kw), 250.0)
+        soc_sim = max(15.0, soc_sim - (delta_kwh / kapasiti_bateri_kwh) * 100)
+
+fig = make_subplots(specs=[[{"secondary_y": True}]])
+fig.add_trace(
+    go.Scatter(
+        x=jam_list,
+        y=profil_solar,
+        fill="tozeroy",
+        name="Penjanaan Solar (kW)",
+        line=dict(color="#F59E0B", width=2.5),
+        fillcolor="rgba(245, 158, 11, 0.22)",
+        hovertemplate="<b>%{x}</b><br>Solar: %{y} kW<extra></extra>",
+    ),
+    secondary_y=False,
+)
+fig.add_trace(
+    go.Scatter(
+        x=jam_list,
+        y=profil_beban,
+        name="Permintaan Beban (kW)",
+        line=dict(color="#38BDF8", width=3),
+        hovertemplate="<b>%{x}</b><br>Beban: %{y} kW<extra></extra>",
+    ),
+    secondary_y=False,
+)
+fig.add_trace(
+    go.Scatter(
+        x=jam_list,
+        y=profil_soc,
+        name="Anggaran Bateri SoC (%)",
+        line=dict(color="#10B981", width=2.2, dash="dot"),
+        hovertemplate="<b>%{x}</b><br>Bateri SoC: %{y}%<extra></extra>",
+    ),
+    secondary_y=True,
+)
+fig.add_vline(
+    x=jam_simulasi,
+    line_width=1.5,
+    line_dash="dash",
+    line_color="#F43F5E",
+    annotation_text=f"Semasa ({jam_simulasi:02d}:00)",
+    annotation_position="top left",
+)
+
+fig.update_layout(
+    height=390,
+    hovermode="x unified",
+    margin=dict(l=20, r=20, t=30, b=20),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+)
+fig.update_yaxes(title_text="Kuasa (kW)", secondary_y=False)
+fig.update_yaxes(title_text="Paras Bateri (%)", range=[0, 105], secondary_y=True)
+st.plotly_chart(fig, use_container_width=True)
+
+st.divider()
+
+
+def jalankan_keputusan_ai(baki_kw: float, bateri_pct: int, jam_ops: int) -> dict:
+    if baki_kw > 0 and bateri_pct < 90:
+        kuasa_tindakan = round(min(baki_kw, 250.0), 1)
+        return {
+            "tindakan": "CAJ BATERI",
+            "mod_iot": "CHARGE_BESS",
+            "kuasa_kw": kuasa_tindakan,
+            "keyakinan": "96.4%",
+            "sebab": (
+                f"Pada jam {jam_ops:02d}:00, penjanaan solar melebihi permintaan beban sebanyak {baki_kw} kW. "
+                f"AI mengarahkan {kuasa_tindakan} kW ke sistem simpanan bateri (BESS) "
+                f"untuk menyerap lebihan tenaga dan menstabilkan voltan grid mikro."
+            ),
+            "ramalan": (
+                "Teruskan pengecasan sehingga paras bateri mencapai 90% atau "
+                "sinaran suria menurun pada lewat petang."
+            ),
+        }
+    if baki_kw < 0 and bateri_pct > 20:
+        kuasa_tindakan = round(min(abs(baki_kw), 250.0), 1)
+        return {
+            "tindakan": "NYAHCAS BATERI KE GRID",
+            "mod_iot": "DISCHARGE_BESS",
+            "kuasa_kw": kuasa_tindakan,
+            "keyakinan": "94.8%",
+            "sebab": (
+                f"Pada jam {jam_ops:02d}:00, permintaan beban melebihi penjanaan solar sebanyak {abs(baki_kw)} kW. "
+                f"Bateri berada pada {bateri_pct}% (>20%) dan mampu menyalurkan {kuasa_tindakan} kW "
+                f"bagi mengurangkan pergantungan kepada grid utama."
+            ),
+            "ramalan": (
+                "Pantau paras bateri agar tidak turun di bawah ambang perlindungan 20% "
+                "dan bersedia beralih ke mod import jika defisit berterusan."
+            ),
+        }
+
+    kuasa_tindakan = round(max(0.0, abs(baki_kw)), 1)
+    return {
+        "tindakan": "IMPORT KUASA GRID UTAMA",
+        "mod_iot": "GRID_IMPORT",
+        "kuasa_kw": kuasa_tindakan,
+        "keyakinan": "97.9%",
+        "sebab": (
+            f"Pada jam {jam_ops:02d}:00, imbangan tenaga semasa ialah {baki_kw:+.1f} kW dengan paras bateri "
+            f"pada {bateri_pct}%. AI mengarahkan import tenaga dari grid utama "
+            f"bagi menjamin kebolehpercayaan bekalan dan mengelakkan gangguan."
+        ),
+        "ramalan": (
+            "Sediakan sistem untuk pengecasan semula sebaik sahaja penjanaan solar "
+            "meningkat atau baki tenaga kembali positif."
+        ),
     }
 
-    function toggleAutopilot() {
-      autopilot = !autopilot;
-      const btn = document.getElementById('autopilotBtn');
-      btn.textContent = `Auto-Pilot: ${autopilot ? 'ON' : 'OFF'}`;
-      addLog('AI', autopilot ? 'Auto-Pilot enabled. Actively balancing Sarawak hydro, solar, and BESS nodes.' : 'Auto-Pilot paused. Manual control active.');
-    }
 
-    function triggerScenario(type) {
-      scenario = type;
-      if (type === 'peak') {
-        addLog('AI', 'Evening peak triggered! Demand surging in Kuching, Sibu, and Miri. Ramping up Bakun HEP and Kuching BESS.');
-      } else if (type === 'rain') {
-        addLog('AI', 'Heavy rain detected over Bintulu. Samalaju Solar output dropped—compensating with hydro reserves.');
-      } else {
-        addLog('AI', 'Grid returned to normal Sarawak operating conditions.');
-      }
-      stepSimulation();
-    }
+# --- AUTONOMOUS AI AGENT CONTROL CENTER ---
+st.subheader("🤖 Pusat Kawalan Autonomi AI Agent")
+col_kiri, col_kanan = st.columns([1.35, 1])
 
-    function handleChat(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const msg = input.value.trim();
-      if (!msg) return;
-      input.value = '';
-      addLog('User', msg);
+if "riwayat_log" not in st.session_state:
+    st.session_state["riwayat_log"] = []
 
-      const q = msg.toLowerCase();
-      if (q.includes('status') || q.includes('report')) {
-        const totalGen = nodes.reduce((s, n) => s + n.out, 0);
-        addLog('AI', `Grid Status: ${totalGen} MW generated vs ${demand} MW demand. BESS at ${bessPct.toFixed(0)}%. Auto-Pilot is ${autopilot ? 'ON' : 'OFF'}.`);
-      } else if (q.includes('peak')) {
-        triggerScenario('peak');
-      } else if (q.includes('rain') || q.includes('solar')) {
-        triggerScenario('rain');
-      } else if (q.includes('normal') || q.includes('reset')) {
-        triggerScenario('normal');
-      } else if (q.includes('optimize') || q.includes('balance')) {
-        autopilot = true;
-        document.getElementById('autopilotBtn').textContent = 'Auto-Pilot: ON';
-        stepSimulation();
-        addLog('AI', 'Optimization complete: Hydro dispatch and BESS storage balanced to hold 50.00 Hz.');
-      } else {
-        addLog('AI', 'Try asking: <b>status</b>, <b>peak</b>, <b>rain</b>, <b>optimize</b>, or <b>reset</b>.');
-      }
-    }
+with col_kiri:
+    b1, b2 = st.columns([3, 1])
+    with b1:
+        aktfikan = st.button(
+            "🚀 Aktifkan AI Agent & Laksana Pengoptimuman Grid",
+            type="primary",
+            use_container_width=True,
+        )
+    with b2:
+        if st.button("🗑️ Kosong Log", use_container_width=True):
+            st.session_state["riwayat_log"] = []
+            st.session_state.pop("keputusan_ai", None)
+            st.session_state.pop("log_terkini", None)
+            st.rerun()
 
-    addLog('AI', 'Welcome! SarawakGrid AI is monitoring 7 Sarawak energy nodes. Try the scenario buttons above or type <b>status</b> below.');
-    render();
-    setInterval(stepSimulation, 2500);
-  </script>
-</body>
-</html>
+    if aktfikan:
+        keputusan = jalankan_keputusan_ai(baki_tenaga_kw, paras_bateri_pct, jam_simulasi)
+        st.session_state["keputusan_ai"] = keputusan
+        log_entry = {
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "jam_simulasi": f"{jam_simulasi:02d}:00",
+            "zon": lokasi,
+            "cuaca": cuaca,
+            "tindakan": keputusan["tindakan"],
+            "mod_iot": keputusan["mod_iot"],
+            "kuasa_kw": keputusan["kuasa_kw"],
+            "bateri_pct": paras_bateri_pct,
+            "baki_grid_kw": baki_tenaga_kw,
+            "status_mod": "AUTONOMOUS_ACTIVE",
+        }
+        st.session_state["log_terkini"] = log_entry
+        st.session_state["riwayat_log"].insert(0, log_entry)
+
+    if "keputusan_ai" in st.session_state:
+        k = st.session_state["keputusan_ai"]
+        st.markdown(
+            f'<span class="status-badge">● AUTONOMOUS DECISION READY</span>'
+            f'<span class="mode-pill">CONFIDENCE: {k["keyakinan"]}</span>',
+            unsafe_allow_html=True,
+        )
+        st.success(f"Keputusan Autonomi Dilaksanakan: **[{k['tindakan']}]**")
+        st.markdown(
+            f"""
+            * **Tindakan Kuasa:** `{k['kuasa_kw']} kW`
+            * **Analisis Kejuruteraan AI:** {k['sebab']}
+            * **Pelan 2 Jam Seterusnya:** {k['ramalan']}
+            """
+        )
+    else:
+        st.info(
+            "Tekan butang di atas atau pilih senario pantas di sebelah kiri untuk menjalankan penilaian autonomi AI."
+        )
+
+with col_kanan:
+    st.markdown("**📡 Log Telemetri Perkakasan (IoT JSON)**")
+    if "log_terkini" in st.session_state:
+        st.json(st.session_state["log_terkini"])
+        st.download_button(
+            "⬇️ Muat Turun Telemetri JSON",
+            data=json.dumps(st.session_state["log_terkini"], indent=2),
+            file_name="sarawak_vpp_telemetry.json",
+            mime="application/json",
+            use_container_width=True,
+        )
+    else:
+        st.info("Menunggu isyarat kawalan IoT daripada AI Agent.")
+
+# --- AUDIT TRAIL ---
+if st.session_state["riwayat_log"]:
+    st.divider()
+    st.subheader("📜 Rekod Keputusan & Telemetri Terkini")
+    df_log = pd.DataFrame(st.session_state["riwayat_log"])
+    st.dataframe(df_log, use_container_width=True, hide_index=True)
