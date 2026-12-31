@@ -53,7 +53,7 @@ tenaga_bateri_kwh = round((paras_bateri_pct / 100) * kapasiti_bateri_kwh, 1)
 tarif_rm_per_kwh = 0.35
 faktor_karbon_kg_per_kwh = 0.65
 penjimatan_sejam_rm = round(
-   min(penjanaan_solar_kw, beban_semasa_kw) * traif_rm_per_kwh, 2
+   min(penjanaan_solar_kw, beban_semasa_kw) * tarif_rm_per_kwh, 2
 )
 karbon_dijimatkan_kg = round(
    min(penjanaan_solar_kw, beban_semasa_kw) * faktor_karbon_kg_per_kwh, 1
