@@ -140,7 +140,7 @@ with col_kiri:
        status = "[CAJ BATERI]"
        kuasa_tindakan = min(baki_tenaga_kw, 250)
        sebab = (
-           f"Penjanaan solar melebih permintaan sebanyak {baki_tenaga_kW}."
+           f"Penjanaan solar melebih permintaan sebanyak {baki_tenaga_kw} kW."
            f" Sistem mengarahkan {kuasa_tindakan} kW untuk mengecas bateri"
            " komuniti bagi mengelakkan pembaziran tenaga dan menstabilkan"
            "voltan grid."
