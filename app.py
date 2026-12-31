@@ -16,67 +16,44 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        .block-container {padding-top: 1.35rem; padding-bottom: 2.5rem;}
-        [data-testid="stSidebar"] {
-            background-image: linear-gradient(180deg, rgba(124,58,237,0.16), rgba(236,72,153,0.10), rgba(6,182,212,0.14));
-        }
-        .hero-card {
-            background: linear-gradient(120deg, #4F46E5, #9333EA, #DB2777);
-            color: #FFFFFF;
-            border-radius: 18px;
-            padding: 1.4rem 1.6rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 10px 28px rgba(147,51,234,0.30);
-        }
-        .hero-card h2, .hero-card p {color: #FFFFFF;}
-
-        /* Colourful metric cards */
+        .stApp {background: #0B2419; color: #F3EBD3;}
+        [data-testid="stHeader"] {background: transparent;}
+        [data-testid="stSidebar"] {background: #071A11; border-right: 1px solid #8C7326;}
+        .block-container {padding-top: 2.5rem; padding-bottom: 2.5rem;}
+        h1, h2, h3 {color: #E8C15A !important;}
         [data-testid="stMetric"] {
-            border-radius: 16px;
-            padding: 0.9rem 1rem;
-            height: 100%;
+            background: #10301F;
+            border: 1px solid #8C7326;
+            border-top: 3px solid #D4AF37;
+            border-radius: 10px;
+            padding: 0.8rem 0.9rem;
         }
-        [data-testid="stMetric"] [data-testid="stMetricLabel"],
-        [data-testid="stMetric"] [data-testid="stMetricLabel"] p,
-        [data-testid="stMetric"] [data-testid="stMetricValue"] {color: #FFFFFF;}
-        [data-testid="stMetricValue"] {font-size: 1.55rem; font-weight: 700;}
-        [data-testid="stMetricDelta"] {
-            background: rgba(255,255,255,0.92);
-            border-radius: 999px;
-            padding: 0.1rem 0.55rem;
-            width: fit-content;
+        [data-testid="stMetricValue"] {font-size: 1.45rem; font-weight: 700; color: #F2CF6B;}
+        .stButton button, .stDownloadButton button {
+            background: #10301F; color: #F2CF6B; border: 1px solid #D4AF37;
         }
-        [data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetric"] {background: linear-gradient(135deg, #B45309, #C2410C);}
-        [data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetric"] {background: linear-gradient(135deg, #2563EB, #4F46E5);}
-        [data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetric"] {background: linear-gradient(135deg, #047857, #0F766E);}
-        [data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"] {background: linear-gradient(135deg, #BE185D, #E11D48);}
-        [data-testid="stHorizontalBlock"] > div:nth-child(5) [data-testid="stMetric"] {background: linear-gradient(135deg, #7C3AED, #9333EA);}
-
-        .stProgress [role="progressbar"] > div > div {
-            background-image: linear-gradient(90deg, #06B6D4, #8B5CF6, #EC4899);
+        .stButton button:hover, .stDownloadButton button:hover {
+            background: #1A4630; color: #FFE49A; border-color: #F2CF6B;
         }
-        .stButton > button, .stDownloadButton > button {
-            border-radius: 12px;
-            border: 1.5px solid #8B5CF6;
-            font-weight: 600;
+        .stButton button[kind="primary"] {background: #D4AF37; color: #071A11; font-weight: 700;}
+        .stButton button[kind="primary"]:hover {background: #F2CF6B; color: #071A11;}
+        .hero-card {
+            background: linear-gradient(120deg, #123D28, #071A11);
+            border: 1px solid #D4AF37;
+            border-radius: 14px;
+            padding: 1.2rem 1.4rem;
+            margin-bottom: 1rem;
         }
-        .stButton > button[kind="primary"] {
-            background: linear-gradient(90deg, #4F46E5, #9333EA, #DB2777);
-            color: #FFFFFF;
-            border: none;
-        }
-        h3 {border-left: 6px solid #A855F7; padding-left: 0.7rem !important;}
         .status-badge, .mode-pill {
             display: inline-block;
             padding: 0.25rem 0.7rem;
             border-radius: 999px;
             font-size: 0.8rem;
             font-weight: 700;
-            color: #FFFFFF;
             margin-bottom: 0.6rem;
         }
-        .status-badge {background: linear-gradient(90deg, #047857, #0E7490);}
-        .mode-pill {background: linear-gradient(90deg, #C2410C, #BE185D); margin-left: 0.4rem;}
+        .status-badge {background: #D4AF37; color: #071A11;}
+        .mode-pill {color: #F2CF6B; border: 1px solid #D4AF37; margin-left: 0.4rem;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -128,20 +105,30 @@ st.markdown(
 )
 
 # --- SIDEBAR CONTROLS ---
+NILAI_ASAL = {
+    "lokasi": "Sibu (Komuniti & Komersial)",
+    "cuaca": "Cerah Terik",
+    "jam_simulasi": 12,
+    "solar_max": 650,
+    "bateri_kwh": 1000,
+    "bateri_pct": 60,
+    "beban_kw": 420,
+    "tarif": 0.35,
+}
+for kunci, nilai in NILAI_ASAL.items():
+    st.session_state.setdefault(kunci, nilai)
+
+
+def terapkan_senario():
+    s = SCENARIOS[st.session_state["senario"]]
+    if s:
+        st.session_state.update(s)
+
+
 with st.sidebar:
     st.header("🎛️ Senario Pantas")
-    pilihan_senario = st.selectbox("Pilih Profil Simulasi", list(SCENARIOS.keys()))
-
-    if st.button("⚡ Terapkan Senario", use_container_width=True) and SCENARIOS[pilihan_senario]:
-        s = SCENARIOS[pilihan_senario]
-        st.session_state["lokasi"] = s["lokasi"]
-        st.session_state["cuaca"] = s["cuaca"]
-        st.session_state["solar_max"] = s["solar_max"]
-        st.session_state["bateri_kwh"] = s["bateri_kwh"]
-        st.session_state["bateri_pct"] = s["bateri_pct"]
-        st.session_state["beban_kw"] = s["beban_kw"]
-        st.session_state["jam_simulasi"] = s["jam_simulasi"]
-        st.rerun()
+    st.selectbox("Pilih Profil Simulasi", list(SCENARIOS.keys()), key="senario")
+    st.button("⚡ Terapkan Senario", use_container_width=True, on_click=terapkan_senario)
 
     st.divider()
     st.header("⚙️ Parameter Lokasi & Grid")
@@ -154,48 +141,17 @@ with st.sidebar:
     ]
     cuaca_options = ["Hujan Lebat", "Mendung", "Separa Cerah", "Cerah Terik"]
 
-    lokasi = st.selectbox(
-        "Zon Grid Sarawak",
-        lokasi_options,
-        index=lokasi_options.index(st.session_state.get("lokasi", lokasi_options[0])),
-        key="lokasi_select",
-    )
-    cuaca = st.select_slider(
-        "Ramalan Cuaca Semasa",
-        options=cuaca_options,
-        value=st.session_state.get("cuaca", "Cerah Terik"),
-    )
-    jam_simulasi = st.slider(
-        "Jam Operasi Semasa (24 Jam)",
-        0,
-        23,
-        value=st.session_state.get("jam_simulasi", 12),
-    )
-    kapasiti_solar_maks = st.slider(
-        "Kapasiti Maksimum Solar (kW)",
-        200,
-        1500,
-        value=st.session_state.get("solar_max", 650),
-        step=50,
-    )
+    lokasi = st.selectbox("Zon Grid Sarawak", lokasi_options, key="lokasi")
+    cuaca = st.select_slider("Ramalan Cuaca Semasa", options=cuaca_options, key="cuaca")
+    jam_simulasi = st.slider("Jam Operasi Semasa (24 Jam)", 0, 23, key="jam_simulasi")
+    kapasiti_solar_maks = st.slider("Kapasiti Maksimum Solar (kW)", 200, 1500, step=50, key="solar_max")
     kapasiti_bateri_kwh = st.number_input(
-        "Kapasiti Maksimum Bateri (kWh)",
-        min_value=100,
-        max_value=10000,
-        value=st.session_state.get("bateri_kwh", 1000),
-        step=100,
+        "Kapasiti Maksimum Bateri (kWh)", min_value=100, max_value=10000, step=100, key="bateri_kwh"
     )
-    paras_bateri_pct = st.slider(
-        "Paras Caj Bateri Semasa (%)",
-        5,
-        100,
-        value=st.session_state.get("bateri_pct", 60),
-    )
-    beban_semasa_kw = st.slider(
-        "Permintaan Beban Semasa (kW)",
-        100,
-        800,
-        value=st.session_state.get("beban_kw", 420),
+    paras_bateri_pct = st.slider("Paras Caj Bateri Semasa (%)", 5, 100, key="bateri_pct")
+    beban_semasa_kw = st.slider("Permintaan Beban Semasa (kW)", 100, 800, key="beban_kw")
+    tarif_rm_per_kwh = st.number_input(
+        "Tarif Elektrik (RM/kWh)", min_value=0.05, max_value=2.0, step=0.01, key="tarif"
     )
 
 # --- ENERGY SIMULATION ENGINE ---
@@ -213,7 +169,6 @@ penjanaan_solar_kw = round(kapasiti_solar_maks * kecekapan_cuaca * faktor_jam, 1
 baki_tenaga_kw = round(penjanaan_solar_kw - beban_semasa_kw, 1)
 tenaga_bateri_kwh = round((paras_bateri_pct / 100) * kapasiti_bateri_kwh, 1)
 
-tarif_rm_per_kwh = 0.35
 faktor_karbon_kg_per_kwh = 0.65
 tenaga_hijau_digunakan_kw = min(penjanaan_solar_kw, beban_semasa_kw)
 penjimatan_sejam_rm = round(tenaga_hijau_digunakan_kw * tarif_rm_per_kwh, 2)
@@ -264,6 +219,18 @@ col5.metric(
 
 st.progress(skor_kestabilan / 100, text=f"Indeks Kesihatan & Daya Tahan Grid Mikro ({jam_simulasi:02d}:00)")
 
+# --- AMARAN & TEMPOH SANDARAN ---
+jam_sandaran = max(0, paras_bateri_pct - 20) / 100 * kapasiti_bateri_kwh / beban_semasa_kw
+if paras_bateri_pct <= 20:
+    st.error(f"🔴 Bateri rendah ({paras_bateri_pct}%). Tiada simpanan sandaran di atas had perlindungan 20%.")
+elif baki_tenaga_kw < 0:
+    st.warning(
+        f"🟡 Defisit {abs(baki_tenaga_kw)} kW. Bateri boleh menampung seluruh beban kira-kira "
+        f"{jam_sandaran:.1f} jam sebelum mencecah 20%."
+    )
+else:
+    st.success(f"🟢 Solar mencukupi. Sandaran bateri tersedia: kira-kira {jam_sandaran:.1f} jam.")
+
 st.divider()
 
 # --- 24-HOUR GRID & BESS PROFILE ---
@@ -298,9 +265,14 @@ profil_beban = [
 # Simulate battery SoC trajectory across 24 hours
 soc_sim = float(paras_bateri_pct)
 profil_soc = []
+profil_import = []
 for i in range(24):
     profil_soc.append(round(soc_sim, 1))
     net_kw = profil_solar[i] - profil_beban[i]
+    nyahcas = 0.0
+    if net_kw < 0 and soc_sim > 15:
+        nyahcas = min(abs(net_kw), 250.0, (soc_sim - 15) / 100 * kapasiti_bateri_kwh)
+    profil_import.append(round(max(0.0, -net_kw - nyahcas), 1))
     if net_kw > 0 and soc_sim < 95:
         delta_kwh = min(net_kw, 250.0) * 0.85
         soc_sim = min(95.0, soc_sim + (delta_kwh / kapasiti_bateri_kwh) * 100)
@@ -315,8 +287,8 @@ fig.add_trace(
         y=profil_solar,
         fill="tozeroy",
         name="Penjanaan Solar (kW)",
-        line=dict(color="#F97316", width=2.5),
-        fillcolor="rgba(249, 115, 22, 0.25)",
+        line=dict(color="#D4AF37", width=2.5),
+        fillcolor="rgba(212, 175, 55, 0.28)",
         hovertemplate="<b>%{x}</b><br>Solar: %{y} kW<extra></extra>",
     ),
     secondary_y=False,
@@ -326,7 +298,7 @@ fig.add_trace(
         x=jam_list,
         y=profil_beban,
         name="Permintaan Beban (kW)",
-        line=dict(color="#6366F1", width=3),
+        line=dict(color="#F3EBD3", width=3),
         hovertemplate="<b>%{x}</b><br>Beban: %{y} kW<extra></extra>",
     ),
     secondary_y=False,
@@ -336,7 +308,7 @@ fig.add_trace(
         x=jam_list,
         y=profil_soc,
         name="Anggaran Bateri SoC (%)",
-        line=dict(color="#14B8A6", width=2.2, dash="dot"),
+        line=dict(color="#4ADE80", width=2.2, dash="dot"),
         hovertemplate="<b>%{x}</b><br>Bateri SoC: %{y}%<extra></extra>",
     ),
     secondary_y=True,
@@ -345,20 +317,50 @@ fig.add_vline(
     x=jam_simulasi,
     line_width=1.5,
     line_dash="dash",
-    line_color="#EC4899",
+    line_color="#FF8A65",
     annotation_text=f"Semasa ({jam_simulasi:02d}:00)",
     annotation_position="top left",
 )
 
 fig.update_layout(
     height=390,
+    template="plotly_dark",
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="#10301F",
+    font=dict(color="#F3EBD3"),
     hovermode="x unified",
     margin=dict(l=20, r=20, t=30, b=20),
     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
 )
 fig.update_yaxes(title_text="Kuasa (kW)", secondary_y=False)
 fig.update_yaxes(title_text="Paras Bateri (%)", range=[0, 105], secondary_y=True)
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, use_container_width=True, theme=None)
+
+st.subheader("🧮 Ringkasan Anggaran 24 Jam")
+jumlah_solar = sum(profil_solar)
+jumlah_beban = sum(profil_beban)
+jumlah_import = sum(profil_import)
+r1, r2, r3, r4 = st.columns(4)
+r1.metric("Tenaga Solar", f"{jumlah_solar:,.0f} kWh")
+r2.metric("Permintaan Beban", f"{jumlah_beban:,.0f} kWh")
+r3.metric("Import Grid", f"{jumlah_import:,.0f} kWh")
+r4.metric("Kos Import", f"RM {jumlah_import * tarif_rm_per_kwh:,.2f}")
+
+df_profil = pd.DataFrame(
+    {
+        "Jam": jam_list,
+        "Solar (kW)": profil_solar,
+        "Beban (kW)": profil_beban,
+        "Bateri SoC (%)": profil_soc,
+        "Import Grid (kW)": profil_import,
+    }
+)
+st.download_button(
+    "⬇️ Muat Turun Profil 24 Jam (CSV)",
+    data=df_profil.to_csv(index=False),
+    file_name="profil_24_jam.csv",
+    mime="text/csv",
+)
 
 st.divider()
 
@@ -497,3 +499,9 @@ if st.session_state["riwayat_log"]:
     st.subheader("📜 Rekod Keputusan & Telemetri Terkini")
     df_log = pd.DataFrame(st.session_state["riwayat_log"])
     st.dataframe(df_log, use_container_width=True, hide_index=True)
+    st.download_button(
+        "⬇️ Muat Turun Rekod (CSV)",
+        data=df_log.to_csv(index=False),
+        file_name="rekod_keputusan.csv",
+        mime="text/csv",
+    )
