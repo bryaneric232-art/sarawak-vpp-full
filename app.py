@@ -17,37 +17,66 @@ st.markdown(
     """
     <style>
         .block-container {padding-top: 1.35rem; padding-bottom: 2.5rem;}
-        [data-testid="stMetricValue"] {font-size: 1.55rem; font-weight: 700;}
-        .hero-card {
-            background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(56,189,248,0.12));
-            border: 1px solid rgba(56,189,248,0.28);
-            border-radius: 14px;
-            padding: 1.1rem 1.35rem;
-            margin-bottom: 1rem;
+        [data-testid="stSidebar"] {
+            background-image: linear-gradient(180deg, rgba(124,58,237,0.16), rgba(236,72,153,0.10), rgba(6,182,212,0.14));
         }
-        .status-badge {
+        .hero-card {
+            background: linear-gradient(120deg, #4F46E5, #9333EA, #DB2777);
+            color: #FFFFFF;
+            border-radius: 18px;
+            padding: 1.4rem 1.6rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 28px rgba(147,51,234,0.30);
+        }
+        .hero-card h2, .hero-card p {color: #FFFFFF;}
+
+        /* Colourful metric cards */
+        [data-testid="stMetric"] {
+            border-radius: 16px;
+            padding: 0.9rem 1rem;
+            height: 100%;
+        }
+        [data-testid="stMetric"] [data-testid="stMetricLabel"],
+        [data-testid="stMetric"] [data-testid="stMetricLabel"] p,
+        [data-testid="stMetric"] [data-testid="stMetricValue"] {color: #FFFFFF;}
+        [data-testid="stMetricValue"] {font-size: 1.55rem; font-weight: 700;}
+        [data-testid="stMetricDelta"] {
+            background: rgba(255,255,255,0.92);
+            border-radius: 999px;
+            padding: 0.1rem 0.55rem;
+            width: fit-content;
+        }
+        [data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetric"] {background: linear-gradient(135deg, #B45309, #C2410C);}
+        [data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetric"] {background: linear-gradient(135deg, #2563EB, #4F46E5);}
+        [data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetric"] {background: linear-gradient(135deg, #047857, #0F766E);}
+        [data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"] {background: linear-gradient(135deg, #BE185D, #E11D48);}
+        [data-testid="stHorizontalBlock"] > div:nth-child(5) [data-testid="stMetric"] {background: linear-gradient(135deg, #7C3AED, #9333EA);}
+
+        .stProgress [role="progressbar"] > div > div {
+            background-image: linear-gradient(90deg, #06B6D4, #8B5CF6, #EC4899);
+        }
+        .stButton > button, .stDownloadButton > button {
+            border-radius: 12px;
+            border: 1.5px solid #8B5CF6;
+            font-weight: 600;
+        }
+        .stButton > button[kind="primary"] {
+            background: linear-gradient(90deg, #4F46E5, #9333EA, #DB2777);
+            color: #FFFFFF;
+            border: none;
+        }
+        h3 {border-left: 6px solid #A855F7; padding-left: 0.7rem !important;}
+        .status-badge, .mode-pill {
             display: inline-block;
             padding: 0.25rem 0.7rem;
             border-radius: 999px;
             font-size: 0.8rem;
             font-weight: 700;
-            letter-spacing: 0.03em;
-            background-color: rgba(16, 185, 129, 0.16);
-            color: #10B981;
-            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #FFFFFF;
             margin-bottom: 0.6rem;
         }
-        .mode-pill {
-            display: inline-block;
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            background-color: rgba(245, 158, 11, 0.16);
-            color: #FBBF24;
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            margin-left: 0.4rem;
-        }
+        .status-badge {background: linear-gradient(90deg, #047857, #0E7490);}
+        .mode-pill {background: linear-gradient(90deg, #C2410C, #BE185D); margin-left: 0.4rem;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -286,8 +315,8 @@ fig.add_trace(
         y=profil_solar,
         fill="tozeroy",
         name="Penjanaan Solar (kW)",
-        line=dict(color="#F59E0B", width=2.5),
-        fillcolor="rgba(245, 158, 11, 0.22)",
+        line=dict(color="#F97316", width=2.5),
+        fillcolor="rgba(249, 115, 22, 0.25)",
         hovertemplate="<b>%{x}</b><br>Solar: %{y} kW<extra></extra>",
     ),
     secondary_y=False,
@@ -297,7 +326,7 @@ fig.add_trace(
         x=jam_list,
         y=profil_beban,
         name="Permintaan Beban (kW)",
-        line=dict(color="#38BDF8", width=3),
+        line=dict(color="#6366F1", width=3),
         hovertemplate="<b>%{x}</b><br>Beban: %{y} kW<extra></extra>",
     ),
     secondary_y=False,
@@ -307,7 +336,7 @@ fig.add_trace(
         x=jam_list,
         y=profil_soc,
         name="Anggaran Bateri SoC (%)",
-        line=dict(color="#10B981", width=2.2, dash="dot"),
+        line=dict(color="#14B8A6", width=2.2, dash="dot"),
         hovertemplate="<b>%{x}</b><br>Bateri SoC: %{y}%<extra></extra>",
     ),
     secondary_y=True,
@@ -316,7 +345,7 @@ fig.add_vline(
     x=jam_simulasi,
     line_width=1.5,
     line_dash="dash",
-    line_color="#F43F5E",
+    line_color="#EC4899",
     annotation_text=f"Semasa ({jam_simulasi:02d}:00)",
     annotation_position="top left",
 )
