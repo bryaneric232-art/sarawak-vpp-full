@@ -32,7 +32,7 @@ cuaca = st.sidebar.select_slider(
 kapasiti_bateri_kwh = st.sidebar.number_input(
    "Kapasiti Maksimum Baterri (kWh)", value=1000, step=100
 )
-paras_bateri_pct = st.sidebar.slideer(
+paras_bateri_pct = st.sidebar.slider(
    "Paras Caj Bateri Semasa (%)", 5, 100, 60
 )
 beban_semasa_kw = st.sidebar.slider(
