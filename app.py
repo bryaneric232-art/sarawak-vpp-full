@@ -82,7 +82,7 @@ col4.metric(
 st.subheader(f"📊 Profit Operasi Grid 24 Jam - {lokasi}")
 jam = [f"{i:02d}:00" for i in range(24)]
 np.random.seed(42)
-profit_solar = [
+profil_solar = [
     round(
         max(0, np.sin((i - 6) * np.pi / 12))
         * kapasiti_solar_maks
